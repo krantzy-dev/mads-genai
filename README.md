@@ -17,6 +17,12 @@ With uv:
 uv sync --all-groups
 ```
 
+Also make sure to install the pre-commit-hooks by running:
+```
+uv run pre-commit install
+uv run pre-commit run --all-files
+```
+
 ### Configuration
 -------------------------------------------------
 Copy the `.env.example` file as `.env` and fill in your own values.
