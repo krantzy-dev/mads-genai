@@ -1,0 +1,53 @@
+[project]
+name = "mads-genai"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "krantzy", email = "ykrantz.dev@proton.me" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic-settings>=2.16.3",
+    "rich>=15.0.0",
+]
+
+[project.scripts]
+mads-genai = "mads_genai.cli.app:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle Fehler
+    "F",    # pyflakes (unbenutzte Imports, undefinierte Namen)
+    "I",    # Import-Sortierung (ersetzt isort)
+    "B",    # bugbear (typische Bug-Muster)
+    "UP",   # pyupgrade (moderne Syntax)
+    "SIM",  # Vereinfachungen
+    "D",    # Docstrings
+]
+ignore = [
+    "D100",  # kein Pflicht-Docstring für Module
+    "D104",  # kein Pflicht-Docstring für Packages (__init__.py)
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.ruff.format]
+docstring-code-format = true
