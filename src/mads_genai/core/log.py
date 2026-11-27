@@ -1,54 +1,8 @@
-"""Application settings and logging configuration."""
+"""Logging configuration."""
 
-import logging
 import logging.config
-from functools import lru_cache
-from pathlib import Path
-from typing import Literal
 
-from pydantic import SecretStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
-
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
-
-LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
-
-
-class Settings(BaseSettings):
-    """Central configuration for mads_genai.
-
-    Values are read from environment variables first, then from ``.env``
-    in the project root. Real env vars take precedence over the file.
-
-    Attributes:
-        model_name: Name of the language model to use.
-        ollama_base_url: Base URL of the local model server.
-        hf_token: Optional Hugging Face token.
-        log_level: Logging level for the application.
-    """
-
-    model_config = SettingsConfigDict(
-        env_file=PROJECT_ROOT / ".env",
-        env_file_encoding="utf-8",
-        extra="ignore",
-        case_sensitive=False,
-    )
-
-    model_name: str = "llama3.2"
-    lmstudio_base_url: str = "http://localhost:1234"
-    model_name: SecretStr | None = None
-    log_level: str = "INFO"
-    log_file: Path | None = None
-
-
-@lru_cache
-def get_settings() -> Settings:
-    """Return a cached Settings instance.
-
-    Returns:
-        The application settings, created once per process.
-    """
-    return Settings()
+from mads_genai.core.settings import PROJECT_ROOT, Settings, get_settings
 
 
 def setup_logging(settings: Settings | None = None) -> None:
