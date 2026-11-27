@@ -1,55 +1,44 @@
-from pydantic import BaseModel, Field, HttpUrl
-from pydantic_settings import BaseSettings, CliApp, CliPositionalArg, CliSubCommand
+"""Root CLI command and entry point."""
 
-from mads_genai.core.settings import get_settings
-from mads_genai.servers import register_server
+from typing import Annotated
 
+import typer
+from rich.console import Console
+from rich.markup import escape
 
-class Hello(BaseModel):
-    """Sagt Hallo."""
+from mads_genai.cli.llm_server import server_app
+from mads_genai.core import get_settings, setup_logging
+from mads_genai.core.errors import MadsGenAIError
 
-    name: str = "World"
+err_console = Console(stderr=True)
 
-    def cli_cmd(self) -> None:
-        """Gibt die Begrüßung aus."""
-        print(f"Hello, {self.name}!")
-
-
-class ServerRegister(BaseModel):
-    """Registriert einen Server."""
-
-    url: CliPositionalArg[HttpUrl]
-
-    def cli_cmd(self) -> None:
-        """Speichert die URL in der Server-Datei."""
-        path = get_settings().config_dir / "servers.toml"
-        if register_server(str(self.url), path):
-            print(f"Registriert: {self.url} -> {path}")
-        else:
-            print(f"Bereits registriert: {self.url}")
+app = typer.Typer(
+    name="mads-genai",
+    help="GenAI-Werkzeuge für den Kurs Generative AI.",
+    no_args_is_help=True,
+    # locals in tracebacks could contain API tokens
+    pretty_exceptions_show_locals=False,
+)
+app.add_typer(server_app, name="server")
 
 
-class Server(BaseModel):
-    """Server verwalten."""
-
-    register_: CliSubCommand[ServerRegister] = Field(alias="register")
-
-    def cli_cmd(self) -> None:
-        """Führt den gewählten Server-Subcommand aus."""
-        CliApp.run_subcommand(self)
-
-
-class MadsGenAI(BaseSettings, cli_prog_name="mads-genai"):
-    """mads-genai CLI."""
-
-    hello: CliSubCommand[Hello]
-    server: CliSubCommand[Server]
-
-    def cli_cmd(self) -> None:
-        """Führt den gewählten Subcommand aus."""
-        CliApp.run_subcommand(self)
+@app.callback()
+def callback(
+    verbose: Annotated[
+        bool, typer.Option("--verbose", "-v", help="Debug-Logging aktivieren.")
+    ] = False,
+) -> None:
+    """Configure logging before any subcommand runs."""
+    settings = get_settings()
+    if verbose:
+        settings = settings.model_copy(update={"log_level": "DEBUG"})
+    setup_logging(settings)
 
 
 def main() -> None:
-    """Einstiegspunkt der CLI."""
-    CliApp.run(MadsGenAI)
+    """Run the CLI and turn expected errors into a short message."""
+    try:
+        app()
+    except MadsGenAIError as e:
+        err_console.print(f"[red]Fehler:[/red] {escape(str(e))}")
+        raise SystemExit(1) from None

@@ -29,6 +29,8 @@ class Settings(BaseSettings):
         log_level: Logging level for the application.
         log_file: Optional log file; relative paths resolve to the project root.
         config_dir: Directory holding the server registry and credentials.
+        server: Server override (``MADS_SERVER``), beats the saved default.
+        model: Model override (``MADS_MODEL``), beats the saved default.
     """
 
     model_config = SettingsConfigDict(
@@ -42,6 +44,8 @@ class Settings(BaseSettings):
     log_level: LogLevel = "INFO"
     log_file: Path | None = None
     config_dir: Path = _default_config_dir()
+    server: str | None = None
+    model: str | None = None
 
     @property
     def config_file(self) -> Path:
